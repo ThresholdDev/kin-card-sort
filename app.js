@@ -1,315 +1,693 @@
 const app = document.getElementById('app');
 
-const STORE_SESSIONS = 'kin-card-sort-sessions-v1';
-const STORE_ACTIVE = 'kin-card-sort-active-v1';
+const STORAGE_KEY = 'kinCardSortSessions';
+let data = null;
+let screen = 'home';
+let chosenDeckId = null;
+let participant = null;
+let cardIndex = 0;
+let responses = {};
+let selected = [];
+let ranking = [];
+let sessionSaved = false;
 
-let cards = [];
-let sessions = loadJSON(STORE_SESSIONS, []);
-let active = loadJSON(STORE_ACTIVE, null);
-let page = active ? 'resume' : 'home';
-let viewedSessionId = null;
-let participantRef = '';
+const escapeHtml = (value = '') => String(value)
+  .replaceAll('&', '&amp;')
+  .replaceAll('<', '&lt;')
+  .replaceAll('>', '&gt;')
+  .replaceAll('"', '&quot;')
+  .replaceAll("'", '&#039;');
 
-function loadJSON(key, fallback) {
-  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; }
-  catch { return fallback; }
-}
-function saveJSON(key, value) { localStorage.setItem(key, JSON.stringify(value)); }
-function removeKey(key) { localStorage.removeItem(key); }
-function uid() { return `${Date.now()}-${Math.random().toString(36).slice(2,8)}`; }
-function esc(value='') { return String(value).replace(/[&<>'"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[ch])); }
-function deckCards(deck) { return cards.filter(c => c.deck === deck); }
-function deckName(deck) { return deck === 'activity' ? 'Activity picture cards' : 'Skill picture cards'; }
-function formatDate(value) { return new Date(value).toLocaleString([], {dateStyle:'medium', timeStyle:'short'}); }
-function cardById(id) { return cards.find(c => c.id === id); }
+const deck = () => data.decks.find(d => d.id === chosenDeckId);
+const cardById = id => data.decks.flatMap(d => d.cards).find(c => c.id === id);
 
-function shell(content, actions='') {
-  return `<div class="shell">
-    <header class="topbar">
-      <button class="brand ghost-button" data-action="home"><span class="brand-mark">KIN</span><span>Card Sort</span></button>
-      <div class="topbar-actions">${actions}</div>
-    </header>
-    ${content}
-  </div>`;
+function getSessions() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
 }
 
-function setActive(next) {
-  active = next;
-  if (next) saveJSON(STORE_ACTIVE, next); else removeKey(STORE_ACTIVE);
+function saveSessions(sessions) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
 }
-function updateActive(patch) { setActive({...active, ...patch, updatedAt: Date.now()}); }
 
-function speak(label) {
+function normalizedParticipant(session) {
+  const p = session.participant || {};
+  const legacy = session.participantId || session.participantSessionId || '';
+  return {
+    name: p.name || session.participantName || '',
+    participantId: p.participantId || legacy || ''
+  };
+}
+
+function participantKey(p) {
+  if (p.participantId) return `id:${p.participantId.trim().toLowerCase()}`;
+  return `name:${(p.name || '').trim().toLowerCase()}`;
+}
+
+function previousParticipants() {
+  const map = new Map();
+  getSessions().forEach(session => {
+    const p = normalizedParticipant(session);
+    if (!p.participantId && !p.name) return;
+    const key = participantKey(p);
+    if (!map.has(key)) map.set(key, p);
+    else {
+      const existing = map.get(key);
+      map.set(key, {
+        name: existing.name || p.name,
+        participantId: existing.participantId || p.participantId
+      });
+    }
+  });
+  return [...map.values()].sort((a, b) =>
+    (a.name || a.participantId).localeCompare(b.name || b.participantId)
+  );
+}
+
+function speak(text) {
   if (!('speechSynthesis' in window)) return;
   window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(label);
-  utterance.rate = 0.92;
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.rate = 0.9;
   utterance.pitch = 1;
   window.speechSynthesis.speak(utterance);
 }
 
-function render() {
-  if (page === 'home') return renderHome();
-  if (page === 'resume') return renderResume();
-  if (page === 'sort') return renderSort();
-  if (page === 'select') return renderSelect();
-  if (page === 'rank') return renderRank();
-  if (page === 'results') return renderResults();
-  if (page === 'sessions') return renderSessions();
-  if (page === 'session') return renderSessionView();
+function shell(content, { compact = false } = {}) {
+  app.innerHTML = `
+    <div class="app-shell ${compact ? 'compact-shell' : ''}">
+      <header class="topbar">
+        <button class="brand-button" data-action="home" aria-label="Go to home">
+          <span class="brand-mark" aria-hidden="true">K</span>
+          <span>Card Sort</span>
+        </button>
+      </header>
+      ${content}
+    </div>
+  `;
+  bindCommon();
+}
+
+function bindCommon() {
+  app.querySelectorAll('[data-action="home"]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      window.speechSynthesis?.cancel();
+      resetWorkingSession();
+      screen = 'home';
+      render();
+    });
+  });
+}
+
+function resetWorkingSession() {
+  chosenDeckId = null;
+  participant = null;
+  cardIndex = 0;
+  responses = {};
+  selected = [];
+  ranking = [];
+  sessionSaved = false;
 }
 
 function renderHome() {
-  const activityCount = deckCards('activity').length;
-  const skillCount = deckCards('skill').length;
-  const resume = active ? `<div class="resume-card"><div><strong>Current session in progress</strong><p>${esc(deckName(active.deck))} · ${Object.keys(active.responses||{}).length} responses recorded</p></div><button class="primary-button" data-action="resume">Resume</button></div>` : '';
-  app.innerHTML = shell(`<main class="content">
-    <div class="home-intro">
-      <div class="eyebrow">Kin V2</div>
-      <h1>Card Sort</h1>
-      <p>Choose a card set. Each card will be shown one at a time and read aloud.</p>
-      ${resume}
-      <label class="session-field"><span>Participant / session ID <em>(optional)</em></span><input id="participantRef" value="${esc(participantRef)}" placeholder="e.g. P012" autocomplete="off"></label>
-    </div>
-    <section class="deck-grid">
-      <button class="deck-card activity" data-deck="activity"><span class="deck-count">${activityCount} cards</span><strong>Activity picture cards</strong><span class="arrow">→</span></button>
-      <button class="deck-card skill" data-deck="skill"><span class="deck-count">${skillCount} cards</span><strong>Skill picture cards</strong><span class="arrow">→</span></button>
+  const sessions = getSessions();
+  shell(`
+    <section class="home-wrap">
+      <div class="home-title-row">
+        <h1>Card Sort</h1>
+      </div>
+      <div class="deck-grid">
+        ${data.decks.map(d => `
+          <button class="deck-card" data-deck="${d.id}">
+            <span class="deck-icon" aria-hidden="true">${d.id === 'activities' ? '☀️' : '⭐'}</span>
+            <span class="deck-copy">
+              <strong>${escapeHtml(d.name)}</strong>
+              <small>${d.cards.length} cards</small>
+            </span>
+            <span class="deck-arrow" aria-hidden="true">→</span>
+          </button>
+        `).join('')}
+      </div>
+      <button class="secondary-wide" id="previousSessionsBtn" ${sessions.length ? '' : 'disabled'}>
+        Previous sessions${sessions.length ? ` <span class="count-pill">${sessions.length}</span>` : ''}
+      </button>
     </section>
-    <div class="source-note"><strong>Source check:</strong> the supplied PDF currently contains ${activityCount} S2 activity cards, although the brief specifies 31. Two distinct cards are labelled S2.W (Men’s group and Women’s group). Both are preserved in this prototype.</div>
-  </main>`, `<button class="secondary-button" data-action="sessions">Previous sessions</button>`);
+  `);
+
+  app.querySelectorAll('[data-deck]').forEach(btn => {
+    btn.addEventListener('click', () => openParticipantModal(btn.dataset.deck));
+  });
+  document.getElementById('previousSessionsBtn').addEventListener('click', () => {
+    screen = 'sessions';
+    render();
+  });
 }
 
-function renderResume() {
-  page = active?.phase || 'sort';
-  render();
-}
+function openParticipantModal(deckId) {
+  chosenDeckId = deckId;
+  const people = previousParticipants();
+  const modal = document.createElement('div');
+  modal.className = 'modal-backdrop';
+  modal.innerHTML = `
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="participantTitle">
+      <button class="modal-close" aria-label="Close">×</button>
+      <h2 id="participantTitle">Participant information</h2>
+      <div class="participant-tabs" role="tablist">
+        <button class="participant-tab active" data-tab="new">New participant</button>
+        <button class="participant-tab" data-tab="repeat" ${people.length ? '' : 'disabled'}>Repeat participant</button>
+      </div>
 
-function startDeck(deck) {
-  participantRef = document.getElementById('participantRef')?.value.trim() || '';
-  const set = deckCards(deck);
-  const next = {
-    id: uid(),
-    participantRef,
-    deck,
-    startedAt: Date.now(),
-    updatedAt: Date.now(),
-    phase:'sort',
-    index:0,
-    responses:{},
-    selected:[],
-    ranking:[]
+      <div class="participant-panel" data-panel="new">
+        <label class="field-label" for="participantName">Name</label>
+        <input id="participantName" class="text-input" type="text" autocomplete="off" placeholder="Participant name" />
+
+        <label class="field-label" for="participantId">Participant ID <span aria-hidden="true">*</span></label>
+        <input id="participantId" class="text-input" type="text" autocomplete="off" placeholder="Required" />
+        <p class="field-note">Participant ID is required.</p>
+
+        <button class="primary-wide" id="startNewParticipant" disabled>Start card sort</button>
+      </div>
+
+      <div class="participant-panel hidden" data-panel="repeat">
+        ${people.length ? `
+          <label class="field-label" for="repeatParticipant">Select participant</label>
+          <select id="repeatParticipant" class="text-input select-input">
+            <option value="">Choose a participant…</option>
+            ${people.map((p, index) => `
+              <option value="${index}">${escapeHtml(p.name || 'Unnamed participant')} — ${escapeHtml(p.participantId || 'No ID')}</option>
+            `).join('')}
+          </select>
+          <button class="primary-wide" id="startRepeatParticipant" disabled>Start card sort</button>
+        ` : '<p>No previous participants yet.</p>'}
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+
+  const close = () => {
+    chosenDeckId = null;
+    modal.remove();
   };
-  setActive(next);
-  page = 'sort';
+  modal.querySelector('.modal-close').addEventListener('click', close);
+  modal.addEventListener('click', e => { if (e.target === modal) close(); });
+
+  modal.querySelectorAll('.participant-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      if (tab.disabled) return;
+      modal.querySelectorAll('.participant-tab').forEach(x => x.classList.remove('active'));
+      tab.classList.add('active');
+      modal.querySelectorAll('.participant-panel').forEach(x => x.classList.add('hidden'));
+      modal.querySelector(`[data-panel="${tab.dataset.tab}"]`).classList.remove('hidden');
+    });
+  });
+
+  const idInput = modal.querySelector('#participantId');
+  const nameInput = modal.querySelector('#participantName');
+  const startNew = modal.querySelector('#startNewParticipant');
+  const validateNew = () => {
+    startNew.disabled = !idInput.value.trim();
+  };
+  idInput.addEventListener('input', validateNew);
+  startNew.addEventListener('click', () => {
+    participant = { name: nameInput.value.trim(), participantId: idInput.value.trim() };
+    modal.remove();
+    startSort();
+  });
+
+  const repeatSelect = modal.querySelector('#repeatParticipant');
+  const startRepeat = modal.querySelector('#startRepeatParticipant');
+  if (repeatSelect && startRepeat) {
+    repeatSelect.addEventListener('change', () => startRepeat.disabled = repeatSelect.value === '');
+    startRepeat.addEventListener('click', () => {
+      participant = people[Number(repeatSelect.value)];
+      modal.remove();
+      startSort();
+    });
+  }
+}
+
+function startSort() {
+  cardIndex = 0;
+  responses = {};
+  selected = [];
+  ranking = [];
+  sessionSaved = false;
+  screen = 'sort';
   render();
-  if (set[0]) speak(set[0].spokenLabel);
+}
+
+function participantBadge() {
+  if (!participant) return '';
+  const display = participant.name || participant.participantId;
+  return `<span class="participant-badge">${escapeHtml(display)}</span>`;
 }
 
 function renderSort() {
-  if (!active) { page='home'; return render(); }
-  const set = deckCards(active.deck);
-  const index = Math.min(active.index || 0, set.length-1);
-  const card = set[index];
-  if (!card) return finishSort();
-  const current = active.responses[card.id];
-  const pct = ((index + 1) / set.length) * 100;
-  app.innerHTML = shell(`<main class="sort-layout">
-    <section class="sort-head">
-      <div class="progress-line"><span>${esc(deckName(active.deck))}</span><span>${index+1} of ${set.length}</span></div>
-      <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-    </section>
-    <section class="card-stage">
-      <div class="study-card-wrap">
-        <img class="study-card" src="${card.image}" alt="${esc(card.label)}">
-        <div class="speak-row"><button class="speak-button" data-action="speak">🔊 Hear again</button></div>
+  const d = deck();
+  const card = d.cards[cardIndex];
+  shell(`
+    <section class="sort-screen">
+      <div class="session-meta">
+        <span>${escapeHtml(d.name)}</span>
+        ${participantBadge()}
+      </div>
+      <div class="progress-row">
+        <span>${cardIndex + 1} of ${d.cards.length}</span>
+        <div class="progress-track"><div class="progress-fill" style="width:${((cardIndex + 1) / d.cards.length) * 100}%"></div></div>
+      </div>
+
+      <div class="card-stage">
+        <div class="source-card-crop">
+          <img src="${card.image}" alt="${escapeHtml(card.label)}" class="source-card-image" />
+        </div>
+      </div>
+
+      <div class="response-grid">
+        <button class="response-button yes" data-response="yes"><span class="response-emoji">👍</span><span>Yes</span></button>
+        <button class="response-button no" data-response="no"><span class="response-emoji">👎</span><span>No</span></button>
+        <button class="response-button unsure" data-response="dont-know"><span class="response-emoji">🤷</span><span>I don’t know</span></button>
+      </div>
+
+      <div class="sort-footer">
+        <button class="back-button" id="previousCard" ${cardIndex === 0 ? 'disabled' : ''}>← Back</button>
       </div>
     </section>
-    <section class="answer-bar" aria-label="Choose a response">
-      <button class="answer-button yes ${current==='yes'?'current':''}" data-response="yes">Yes</button>
-      <button class="answer-button no ${current==='no'?'current':''}" data-response="no">No</button>
-      <button class="answer-button maybe ${current==='dontknow'?'current':''}" data-response="dontknow">Don’t know</button>
-    </section>
-  </main>`, `<button class="secondary-button" data-action="exit">Exit session</button>`);
+  `, { compact: true });
+
+  speak(card.label);
+
+  app.querySelectorAll('[data-response]').forEach(btn => {
+    btn.addEventListener('click', () => answerCard(btn.dataset.response));
+  });
+  document.getElementById('previousCard').addEventListener('click', previousCard);
 }
 
-function answer(response) {
-  const set = deckCards(active.deck);
-  const card = set[active.index];
-  if (!card) return;
-  const responses = {...active.responses, [card.id]: response};
-  const nextIndex = active.index + 1;
-  if (nextIndex >= set.length) {
-    updateActive({responses, index:nextIndex, phase:'select'});
-    page='select';
+function answerCard(value) {
+  const d = deck();
+  responses[d.cards[cardIndex].id] = value;
+  if (cardIndex < d.cards.length - 1) {
+    cardIndex += 1;
     render();
     return;
   }
-  const nextCard = set[nextIndex];
-  updateActive({responses, index:nextIndex});
+
+  const yesCards = d.cards.filter(c => responses[c.id] === 'yes');
+  if (!yesCards.length) {
+    selected = [];
+    ranking = [];
+    screen = 'results';
+  } else {
+    screen = 'select';
+  }
   render();
-  speak(nextCard.spokenLabel);
 }
 
-function finishSort() {
-  updateActive({phase:'select'});
-  page='select';
+function previousCard() {
+  if (cardIndex <= 0) return;
+  const d = deck();
+  delete responses[d.cards[cardIndex - 1].id];
+  cardIndex -= 1;
   render();
-}
-
-function yesCards() {
-  return deckCards(active.deck).filter(card => active.responses[card.id] === 'yes');
 }
 
 function renderSelect() {
-  if (!active) { page='home'; return render(); }
-  const yes = yesCards();
-  const selected = active.selected || [];
-  const valid = selected.length >= 5 && selected.length <= 10;
-  const tooFewYes = yes.length < 5;
-  app.innerHTML = shell(`<main class="content">
-    <section class="selection-head">
-      <div><div class="eyebrow">Step 2</div><h1>Which are most important to you?</h1><p>Choose at least 5 and up to 10 cards from your Yes pile.</p></div>
-      <div class="selection-counter ${valid?'valid':''}">${selected.length} selected</div>
-    </section>
-    ${tooFewYes ? `<div class="warning"><strong>Not enough Yes cards yet.</strong><br>You currently have ${yes.length}. At least 5 Yes cards are needed to continue. Review the card sort and change any responses if needed.</div>` : ''}
-    <section class="card-grid">
-      ${yes.map(card => `<button class="pick-card ${selected.includes(card.id)?'selected':''}" data-pick="${card.id}" ${!selected.includes(card.id) && selected.length>=10 ? 'disabled':''}><img src="${card.image}" alt="${esc(card.label)}"><span class="select-badge">${selected.includes(card.id)?'✓':'+'}</span></button>`).join('')}
-    </section>
-    <div class="footer-actions">
-      <button class="secondary-button" data-action="review">Review card sort</button>
-      <button class="primary-button" data-action="to-rank" ${valid?'':'disabled'}>Order selected cards →</button>
-    </div>
-  </main>`);
-}
+  const d = deck();
+  const yesCards = d.cards.filter(c => responses[c.id] === 'yes');
+  const minimum = Math.min(5, yesCards.length);
+  const maximum = Math.min(10, yesCards.length);
 
-function togglePick(id) {
-  const selected = [...(active.selected || [])];
-  const index = selected.indexOf(id);
-  if (index >= 0) selected.splice(index,1);
-  else if (selected.length < 10) selected.push(id);
-  updateActive({selected});
-  render();
-}
+  shell(`
+    <section class="step-screen">
+      <div class="step-head">
+        <span class="step-kicker">Step 2</span>
+        <h1>Choose your most important cards</h1>
+        <p>Select ${minimum === maximum ? minimum : `${minimum}–${maximum}`} ${minimum === 1 ? 'card' : 'cards'}.</p>
+        <div class="selection-counter"><strong id="selectedCount">${selected.length}</strong> selected</div>
+      </div>
 
-function startRank() {
-  if ((active.selected||[]).length < 5 || active.selected.length > 10) return;
-  const ranking = active.ranking?.length ? active.ranking.filter(id => active.selected.includes(id)) : [...active.selected];
-  active.selected.forEach(id => { if (!ranking.includes(id)) ranking.push(id); });
-  updateActive({ranking, phase:'rank'});
-  page='rank';
-  render();
+      <div class="selection-grid">
+        ${yesCards.map(card => `
+          <button class="selection-card ${selected.includes(card.id) ? 'selected' : ''}" data-card-id="${card.id}" aria-pressed="${selected.includes(card.id)}">
+            <div class="selection-image-wrap"><img src="${card.image}" alt="${escapeHtml(card.label)}" /></div>
+            <span>${escapeHtml(card.label)}</span>
+            <span class="selection-check">✓</span>
+          </button>
+        `).join('')}
+      </div>
+
+      <div class="sticky-actions">
+        <button class="back-button" id="backToSort">← Back</button>
+        <button class="primary-button" id="continueToRank" ${selected.length < minimum ? 'disabled' : ''}>Continue</button>
+      </div>
+    </section>
+  `);
+
+  app.querySelectorAll('.selection-card').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.cardId;
+      if (selected.includes(id)) selected = selected.filter(x => x !== id);
+      else if (selected.length < maximum) selected.push(id);
+      renderSelect();
+    });
+  });
+
+  document.getElementById('backToSort').addEventListener('click', () => {
+    cardIndex = d.cards.length - 1;
+    delete responses[d.cards[cardIndex].id];
+    screen = 'sort';
+    render();
+  });
+  document.getElementById('continueToRank').addEventListener('click', () => {
+    if (selected.length < minimum) return;
+    ranking = [...selected];
+    screen = 'rank';
+    render();
+  });
 }
 
 function renderRank() {
-  const ranking = active.ranking || [];
-  app.innerHTML = shell(`<main class="content">
-    <div class="home-intro"><div class="eyebrow">Step 3</div><h1>Put them in order</h1><p>Move the cards from most important to least important.</p></div>
-    <section class="rank-list">
-      ${ranking.map((id,i) => { const card=cardById(id); return `<div class="rank-item"><span class="rank-number">${i+1}</span><img src="${card.image}" alt=""><span class="rank-label">${esc(card.label)}</span><div class="rank-controls"><button data-move="up" data-id="${id}" ${i===0?'disabled':''} aria-label="Move ${esc(card.label)} up">↑</button><button data-move="down" data-id="${id}" ${i===ranking.length-1?'disabled':''} aria-label="Move ${esc(card.label)} down">↓</button></div></div>`; }).join('')}
+  shell(`
+    <section class="step-screen rank-screen">
+      <div class="step-head">
+        <span class="step-kicker">Step 3</span>
+        <h1>Put your cards in order</h1>
+        <p>Drag the cards into position. Top is most important; bottom is least important.</p>
+      </div>
+
+      <div class="rank-list" id="rankList">
+        ${ranking.map((id, index) => rankItem(id, index)).join('')}
+      </div>
+
+      <div class="sticky-actions">
+        <button class="back-button" id="backToSelect">← Back</button>
+        <button class="primary-button" id="finishSession">Finish</button>
+      </div>
     </section>
-    <div class="footer-actions"><button class="secondary-button" data-action="back-select">← Change selection</button><button class="primary-button" data-action="finish">Finish session</button></div>
-  </main>`);
+  `);
+
+  bindRankingDrag();
+  document.getElementById('backToSelect').addEventListener('click', () => {
+    screen = 'select';
+    render();
+  });
+  document.getElementById('finishSession').addEventListener('click', () => {
+    readRankingFromDom();
+    screen = 'results';
+    render();
+  });
 }
 
-function moveRank(id, direction) {
-  const ranking=[...active.ranking];
-  const i=ranking.indexOf(id); const j=direction==='up'?i-1:i+1;
-  if (i<0 || j<0 || j>=ranking.length) return;
-  [ranking[i],ranking[j]]=[ranking[j],ranking[i]];
-  updateActive({ranking});
-  render();
+function rankItem(id, index) {
+  const card = cardById(id);
+  return `
+    <div class="rank-item" data-card-id="${id}" draggable="true">
+      <div class="rank-number">${index + 1}</div>
+      <div class="rank-image-wrap"><img src="${card.image}" alt="${escapeHtml(card.label)}" /></div>
+      <div class="rank-label">${escapeHtml(card.label)}</div>
+      <div class="drag-handle" aria-label="Drag to reorder">☰</div>
+    </div>
+  `;
 }
 
-function finishSession() {
-  const completed = {...active, phase:'results', completedAt:Date.now()};
-  sessions = [completed, ...sessions.filter(s => s.id !== completed.id)];
-  saveJSON(STORE_SESSIONS, sessions);
-  setActive(null);
-  viewedSessionId = completed.id;
-  page='results';
-  render();
+function renumberRanking() {
+  document.querySelectorAll('.rank-item').forEach((item, index) => {
+    item.querySelector('.rank-number').textContent = index + 1;
+  });
+}
+
+function readRankingFromDom() {
+  const list = document.getElementById('rankList');
+  if (!list) return;
+  ranking = [...list.querySelectorAll('.rank-item')].map(item => item.dataset.cardId);
+}
+
+function bindRankingDrag() {
+  const list = document.getElementById('rankList');
+  let dragged = null;
+
+  list.querySelectorAll('.rank-item').forEach(item => {
+    item.addEventListener('dragstart', e => {
+      dragged = item;
+      item.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', item.dataset.cardId);
+    });
+    item.addEventListener('dragend', () => {
+      item.classList.remove('dragging');
+      dragged = null;
+      renumberRanking();
+      readRankingFromDom();
+    });
+  });
+
+  list.addEventListener('dragover', e => {
+    e.preventDefault();
+    if (!dragged) return;
+    const target = e.target.closest('.rank-item');
+    if (!target || target === dragged) return;
+    const rect = target.getBoundingClientRect();
+    const after = e.clientY > rect.top + rect.height / 2;
+    list.insertBefore(dragged, after ? target.nextSibling : target);
+    renumberRanking();
+  });
+
+  let touchItem = null;
+  let touchStarted = false;
+  list.querySelectorAll('.rank-item').forEach(item => {
+    const handle = item.querySelector('.drag-handle');
+    handle.addEventListener('touchstart', e => {
+      touchItem = item;
+      touchStarted = true;
+      item.classList.add('dragging');
+      document.body.classList.add('reordering');
+      e.preventDefault();
+    }, { passive: false });
+  });
+
+  document.addEventListener('touchmove', e => {
+    if (!touchStarted || !touchItem) return;
+    const touch = e.touches[0];
+    touchItem.style.visibility = 'hidden';
+    const target = document.elementFromPoint(touch.clientX, touch.clientY)?.closest('.rank-item');
+    touchItem.style.visibility = '';
+    if (target && target !== touchItem && list.contains(target)) {
+      const rect = target.getBoundingClientRect();
+      const after = touch.clientY > rect.top + rect.height / 2;
+      list.insertBefore(touchItem, after ? target.nextSibling : target);
+      renumberRanking();
+    }
+    e.preventDefault();
+  }, { passive: false });
+
+  document.addEventListener('touchend', () => {
+    if (!touchStarted) return;
+    touchItem?.classList.remove('dragging');
+    document.body.classList.remove('reordering');
+    touchItem = null;
+    touchStarted = false;
+    renumberRanking();
+    readRankingFromDom();
+  }, { once: false });
+}
+
+function buildSession() {
+  return {
+    id: `session-${Date.now()}`,
+    participant: { ...participant },
+    deckId: chosenDeckId,
+    deckName: deck().name,
+    completedAt: new Date().toISOString(),
+    responses: { ...responses },
+    selected: [...selected],
+    ranking: [...ranking]
+  };
+}
+
+function saveCurrentSession() {
+  if (sessionSaved) return;
+  if (!participant?.participantId && !participant?.name) return;
+  const sessions = getSessions();
+  sessions.unshift(buildSession());
+  saveSessions(sessions);
+  sessionSaved = true;
 }
 
 function renderResults() {
-  const session = sessions.find(s => s.id === viewedSessionId) || sessions[0];
-  if (!session) { page='home'; return render(); }
-  const ranked=(session.ranking||[]).map(cardById).filter(Boolean);
-  const grouped={yes:[],no:[],dontknow:[]};
-  deckCards(session.deck).forEach(card => { const r=session.responses?.[card.id]; if (r && grouped[r]) grouped[r].push(card); });
-  app.innerHTML = shell(`<main class="content">
-    <section class="results-hero"><div class="eyebrow" style="color:#f5b2a6">Session complete</div><h1>All done ✓</h1><p>${esc(deckName(session.deck))}${session.participantRef?` · ${esc(session.participantRef)}`:''}<br>${formatDate(session.completedAt)}</p></section>
-    <section class="results-grid">
-      <div class="result-panel"><h2>Most important cards</h2><div class="top-list">${ranked.map((card,i)=>`<div class="top-item"><span class="rank-number">${i+1}</span><img src="${card.image}" alt=""><strong>${esc(card.label)}</strong></div>`).join('')}</div></div>
-      <div class="result-panel"><h2>Card sort</h2><div class="response-columns">${[['yes','Yes'],['no','No'],['dontknow','Don’t know']].map(([key,label])=>`<div class="response-column"><h3>${label} · ${grouped[key].length}</h3><ul>${grouped[key].map(c=>`<li>${esc(c.label)}</li>`).join('')}</ul></div>`).join('')}</div></div>
+  saveCurrentSession();
+  const d = deck();
+  const counts = {
+    yes: Object.values(responses).filter(x => x === 'yes').length,
+    no: Object.values(responses).filter(x => x === 'no').length,
+    unsure: Object.values(responses).filter(x => x === 'dont-know').length
+  };
+  shell(`
+    <section class="results-screen">
+      <div class="done-icon">✓</div>
+      <h1>Card sort complete</h1>
+      <div class="result-participant">
+        ${participant.name ? `<strong>${escapeHtml(participant.name)}</strong>` : ''}
+        <span>Participant ID: ${escapeHtml(participant.participantId || '—')}</span>
+        <span>${escapeHtml(d.name)}</span>
+      </div>
+
+      <div class="result-counts">
+        <div><strong>${counts.yes}</strong><span>👍 Yes</span></div>
+        <div><strong>${counts.no}</strong><span>👎 No</span></div>
+        <div><strong>${counts.unsure}</strong><span>🤷 I don’t know</span></div>
+      </div>
+
+      ${ranking.length ? `
+        <section class="final-ranking">
+          <h2>Most important cards</h2>
+          ${ranking.map((id, index) => {
+            const card = cardById(id);
+            return `<div class="final-rank-row"><span>${index + 1}</span><img src="${card.image}" alt=""><strong>${escapeHtml(card.label)}</strong></div>`;
+          }).join('')}
+        </section>
+      ` : ''}
+
+      <div class="result-actions">
+        <button class="secondary-button" id="viewSessions">Previous sessions</button>
+        <button class="primary-button" id="doneHome">Done</button>
+      </div>
     </section>
-    <div class="export-row"><button class="primary-button" data-export="csv">Export CSV</button><button class="secondary-button" data-export="json">Export JSON</button><button class="secondary-button" data-action="home">Back to menu</button></div>
-  </main>`);
+  `);
+
+  document.getElementById('viewSessions').addEventListener('click', () => {
+    screen = 'sessions';
+    render();
+  });
+  document.getElementById('doneHome').addEventListener('click', () => {
+    resetWorkingSession();
+    screen = 'home';
+    render();
+  });
 }
 
 function renderSessions() {
-  app.innerHTML = shell(`<main class="content"><div class="home-intro"><div class="eyebrow">Saved locally</div><h1>Previous sessions</h1><p>Completed card sorts stored in this browser on this device.</p></div>${sessions.length?`<section class="sessions-list">${sessions.map(s=>`<div class="session-row"><div><strong>${esc(deckName(s.deck))}${s.participantRef?` · ${esc(s.participantRef)}`:''}</strong><p>${formatDate(s.completedAt)} · ${(s.ranking||[]).length} ranked cards</p></div><div class="session-row-actions"><button class="secondary-button" data-view-session="${s.id}">View</button><button class="ghost-button" data-delete-session="${s.id}">Delete</button></div></div>`).join('')}</section>`:`<div class="empty-state"><h2>No completed sessions yet</h2><p>Finished card sorts will appear here.</p></div>`}</main>`, `<button class="secondary-button" data-action="home">Back to menu</button>`);
-}
-
-function renderSessionView() { page='results'; renderResults(); }
-
-function exportSession(type) {
-  const session=sessions.find(s=>s.id===viewedSessionId)||sessions[0];
-  if (!session) return;
-  if (type==='json') {
-    download(`kin-card-sort-${session.id}.json`, JSON.stringify(session,null,2), 'application/json');
-    return;
-  }
-  const rows=[['session_id','participant_id','date','deck','card_id','source_id','label','response','rank']];
-  deckCards(session.deck).forEach(card => {
-    const rank=(session.ranking||[]).indexOf(card.id);
-    rows.push([session.id,session.participantRef||'',new Date(session.completedAt).toISOString(),session.deck,card.id,card.sourceId,card.label,session.responses?.[card.id]||'',rank>=0?rank+1:'']);
+  const sessions = getSessions().filter(session => {
+    const p = normalizedParticipant(session);
+    return p.participantId || p.name;
   });
-  const csv=rows.map(row=>row.map(v=>`"${String(v).replaceAll('"','""')}"`).join(',')).join('\n');
-  download(`kin-card-sort-${session.id}.csv`, csv, 'text/csv');
-}
-function download(filename, content, type) {
-  const blob=new Blob([content],{type}); const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=filename; a.click(); URL.revokeObjectURL(url);
+  const groups = new Map();
+  sessions.forEach(session => {
+    const p = normalizedParticipant(session);
+    const key = participantKey(p);
+    if (!groups.has(key)) groups.set(key, { participant: p, sessions: [] });
+    groups.get(key).sessions.push(session);
+  });
+
+  shell(`
+    <section class="sessions-screen">
+      <div class="sessions-head">
+        <button class="back-button" id="sessionsBack">← Back</button>
+        <h1>Previous sessions</h1>
+      </div>
+      ${groups.size ? `
+        <div class="participant-groups">
+          ${[...groups.values()].map(group => `
+            <section class="participant-group">
+              <div class="participant-group-head">
+                <div>
+                  <h2>${escapeHtml(group.participant.name || 'Participant')}</h2>
+                  <p>${group.participant.participantId ? `ID: ${escapeHtml(group.participant.participantId)}` : 'Name only'}</p>
+                </div>
+                <span class="session-total">${group.sessions.length} ${group.sessions.length === 1 ? 'session' : 'sessions'}</span>
+              </div>
+              <div class="session-list">
+                ${group.sessions.map(session => sessionRow(session)).join('')}
+              </div>
+            </section>
+          `).join('')}
+        </div>
+      ` : '<div class="empty-state"><h2>No previous sessions</h2><p>Completed card sorts will appear here.</p></div>'}
+    </section>
+  `);
+
+  document.getElementById('sessionsBack').addEventListener('click', () => {
+    screen = 'home';
+    render();
+  });
+  app.querySelectorAll('[data-export-session]').forEach(btn => {
+    btn.addEventListener('click', () => exportSession(btn.dataset.exportSession));
+  });
 }
 
-function exitSession() {
-  if (!confirm('Exit this session? Your progress will remain saved and can be resumed.')) return;
-  page='home'; render();
-}
-function discardActive() {
-  if (!confirm('Discard the current session and its recorded responses?')) return;
-  setActive(null); page='home'; render();
+function sessionRow(session) {
+  const completed = session.completedAt || session.date || session.createdAt;
+  const date = completed ? new Date(completed) : null;
+  const responseValues = Object.values(session.responses || {});
+  return `
+    <div class="session-row">
+      <div>
+        <strong>${escapeHtml(session.deckName || session.deckId || 'Card sort')}</strong>
+        <span>${date && !Number.isNaN(date.getTime()) ? date.toLocaleString() : 'Saved session'}</span>
+      </div>
+      <div class="session-summary">
+        <span>👍 ${responseValues.filter(x => x === 'yes').length}</span>
+        <span>👎 ${responseValues.filter(x => x === 'no').length}</span>
+        <span>🤷 ${responseValues.filter(x => x === 'dont-know').length}</span>
+      </div>
+      <button class="small-button" data-export-session="${escapeHtml(session.id || '')}">Export CSV</button>
+    </div>
+  `;
 }
 
-app.addEventListener('click', (event) => {
-  const target=event.target.closest('button'); if (!target) return;
-  if (target.dataset.deck) return startDeck(target.dataset.deck);
-  if (target.dataset.response) return answer(target.dataset.response);
-  if (target.dataset.pick) return togglePick(target.dataset.pick);
-  if (target.dataset.move) return moveRank(target.dataset.id,target.dataset.move);
-  if (target.dataset.export) return exportSession(target.dataset.export);
-  if (target.dataset.viewSession) { viewedSessionId=target.dataset.viewSession; page='results'; return render(); }
-  if (target.dataset.deleteSession) { if(confirm('Delete this saved session?')) { sessions=sessions.filter(s=>s.id!==target.dataset.deleteSession); saveJSON(STORE_SESSIONS,sessions); render(); } return; }
-  const action=target.dataset.action;
-  if (!action) return;
-  if (action==='home') { page='home'; return render(); }
-  if (action==='sessions') { page='sessions'; return render(); }
-  if (action==='resume') { page=active.phase || 'sort'; return render(); }
-  if (action==='speak') return speak(deckCards(active.deck)[active.index]?.spokenLabel || '');
-  if (action==='exit') return exitSession();
-  if (action==='review') { updateActive({phase:'sort',index:0}); page='sort'; render(); const first=deckCards(active.deck)[0]; if(first) speak(first.spokenLabel); return; }
-  if (action==='to-rank') return startRank();
-  if (action==='back-select') { updateActive({phase:'select'}); page='select'; return render(); }
-  if (action==='finish') return finishSession();
-});
+function exportSession(sessionId) {
+  const session = getSessions().find(s => s.id === sessionId);
+  if (!session) return;
+  const p = normalizedParticipant(session);
+  const d = data.decks.find(x => x.id === session.deckId);
+  const cards = d?.cards || [];
+  const rows = [['Participant Name','Participant ID','Deck','Card ID','Card Label','Response','Priority Rank']];
+  cards.forEach(card => {
+    const rankIndex = (session.ranking || []).indexOf(card.id);
+    rows.push([
+      p.name,
+      p.participantId,
+      session.deckName || d?.name || '',
+      card.id,
+      card.label,
+      session.responses?.[card.id] || '',
+      rankIndex >= 0 ? rankIndex + 1 : ''
+    ]);
+  });
+  const csv = rows.map(row => row.map(cell => `"${String(cell ?? '').replaceAll('"','""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${p.participantId || p.name || 'participant'}-${session.deckId || 'card-sort'}.csv`.replace(/[^a-z0-9-_\.]/gi,'-');
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
-document.addEventListener('keydown', (event) => {
-  if (page!=='sort') return;
-  if (event.key.toLowerCase()==='y') answer('yes');
-  if (event.key.toLowerCase()==='n') answer('no');
-  if (event.key.toLowerCase()==='d') answer('dontknow');
-});
+function render() {
+  window.speechSynthesis?.cancel();
+  switch (screen) {
+    case 'sort': return renderSort();
+    case 'select': return renderSelect();
+    case 'rank': return renderRank();
+    case 'results': return renderResults();
+    case 'sessions': return renderSessions();
+    default: return renderHome();
+  }
+}
 
 fetch('/cards.json')
-  .then(r => { if(!r.ok) throw new Error('Could not load card data'); return r.json(); })
-  .then(data => { cards=data; page=active ? (active.phase||'sort') : 'home'; render(); })
-  .catch(error => { app.innerHTML=`<main class="content"><h1>Kin couldn’t load the card set.</h1><p>${esc(error.message)}</p></main>`; });
+  .then(response => {
+    if (!response.ok) throw new Error('Could not load cards');
+    return response.json();
+  })
+  .then(json => {
+    data = json;
+    render();
+  })
+  .catch(error => {
+    console.error(error);
+    app.innerHTML = '<div class="load-error"><h1>Could not load the card set.</h1><p>Please refresh the page.</p></div>';
+  });

@@ -1,582 +1,74 @@
-[
-  {
-    "id": "S2-A",
-    "sourceId": "S2.A",
-    "deck": "activity",
-    "label": "Going to a movie",
-    "spokenLabel": "Going to a movie",
-    "image": "assets/cards/S2-A.jpg",
-    "sourcePage": 1,
-    "sourceSide": "L"
-  },
-  {
-    "id": "S2-T",
-    "sourceId": "S2.T",
-    "deck": "activity",
-    "label": "Swimming",
-    "spokenLabel": "Swimming",
-    "image": "assets/cards/S2-T.jpg",
-    "sourcePage": 1,
-    "sourceSide": "R"
-  },
-  {
-    "id": "S2-B",
-    "sourceId": "S2.B",
-    "deck": "activity",
-    "label": "Going to a cafe",
-    "spokenLabel": "Going to a cafe",
-    "image": "assets/cards/S2-B.jpg",
-    "sourcePage": 2,
-    "sourceSide": "L"
-  },
-  {
-    "id": "S2-C",
-    "sourceId": "S2.C",
-    "deck": "activity",
-    "label": "Going to the gym",
-    "spokenLabel": "Going to the gym",
-    "image": "assets/cards/S2-C.jpg",
-    "sourcePage": 2,
-    "sourceSide": "R"
-  },
-  {
-    "id": "S2-D",
-    "sourceId": "S2.D",
-    "deck": "activity",
-    "label": "Galleries and museums",
-    "spokenLabel": "Galleries and museums",
-    "image": "assets/cards/S2-D.jpg",
-    "sourcePage": 3,
-    "sourceSide": "L"
-  },
-  {
-    "id": "S2-E",
-    "sourceId": "S2.E",
-    "deck": "activity",
-    "label": "Going out for a meal",
-    "spokenLabel": "Going out for a meal",
-    "image": "assets/cards/S2-E.jpg",
-    "sourcePage": 3,
-    "sourceSide": "R"
-  },
-  {
-    "id": "S2-F",
-    "sourceId": "S2.F",
-    "deck": "activity",
-    "label": "Going to the library",
-    "spokenLabel": "Going to the library",
-    "image": "assets/cards/S2-F.jpg",
-    "sourcePage": 4,
-    "sourceSide": "L"
-  },
-  {
-    "id": "S2-G",
-    "sourceId": "S2.G",
-    "deck": "activity",
-    "label": "Going shopping",
-    "spokenLabel": "Going shopping",
-    "image": "assets/cards/S2-G.jpg",
-    "sourcePage": 4,
-    "sourceSide": "R"
-  },
-  {
-    "id": "S2-H",
-    "sourceId": "S2.H",
-    "deck": "activity",
-    "label": "Doing science",
-    "spokenLabel": "Doing science",
-    "image": "assets/cards/S2-H.jpg",
-    "sourcePage": 5,
-    "sourceSide": "L"
-  },
-  {
-    "id": "S2-I",
-    "sourceId": "S2.I",
-    "deck": "activity",
-    "label": "10 pin bowling",
-    "spokenLabel": "10 pin bowling",
-    "image": "assets/cards/S2-I.jpg",
-    "sourcePage": 5,
-    "sourceSide": "R"
-  },
-  {
-    "id": "S2-J",
-    "sourceId": "S2.J",
-    "deck": "activity",
-    "label": "Doing gardening",
-    "spokenLabel": "Doing gardening",
-    "image": "assets/cards/S2-J.jpg",
-    "sourcePage": 6,
-    "sourceSide": "L"
-  },
-  {
-    "id": "S2-K",
-    "sourceId": "S2.K",
-    "deck": "activity",
-    "label": "Taking day trips",
-    "spokenLabel": "Taking day trips",
-    "image": "assets/cards/S2-K.jpg",
-    "sourcePage": 6,
-    "sourceSide": "R"
-  },
-  {
-    "id": "S2-L",
-    "sourceId": "S2.L",
-    "deck": "activity",
-    "label": "Volunteering",
-    "spokenLabel": "Volunteering",
-    "image": "assets/cards/S2-L.jpg",
-    "sourcePage": 7,
-    "sourceSide": "L"
-  },
-  {
-    "id": "S2-M",
-    "sourceId": "S2.M",
-    "deck": "activity",
-    "label": "Making art",
-    "spokenLabel": "Making art",
-    "image": "assets/cards/S2-M.jpg",
-    "sourcePage": 7,
-    "sourceSide": "R"
-  },
-  {
-    "id": "S2-N",
-    "sourceId": "S2.N",
-    "deck": "activity",
-    "label": "Dancing",
-    "spokenLabel": "Dancing",
-    "image": "assets/cards/S2-N.jpg",
-    "sourcePage": 8,
-    "sourceSide": "L"
-  },
-  {
-    "id": "S2-O",
-    "sourceId": "S2.O",
-    "deck": "activity",
-    "label": "Creative writing",
-    "spokenLabel": "Creative writing",
-    "image": "assets/cards/S2-O.jpg",
-    "sourcePage": 8,
-    "sourceSide": "R"
-  },
-  {
-    "id": "S2-P",
-    "sourceId": "S2.P",
-    "deck": "activity",
-    "label": "Film making",
-    "spokenLabel": "Film making",
-    "image": "assets/cards/S2-P.jpg",
-    "sourcePage": 9,
-    "sourceSide": "L"
-  },
-  {
-    "id": "S2-Q",
-    "sourceId": "S2.Q",
-    "deck": "activity",
-    "label": "Making music",
-    "spokenLabel": "Making music",
-    "image": "assets/cards/S2-Q.jpg",
-    "sourcePage": 9,
-    "sourceSide": "R"
-  },
-  {
-    "id": "S2-R",
-    "sourceId": "S2.R",
-    "deck": "activity",
-    "label": "Music and movement therapy",
-    "spokenLabel": "Music and movement therapy",
-    "image": "assets/cards/S2-R.jpg",
-    "sourcePage": 10,
-    "sourceSide": "L"
-  },
-  {
-    "id": "S2-S",
-    "sourceId": "S2.S",
-    "deck": "activity",
-    "label": "Exercise",
-    "spokenLabel": "Exercise",
-    "image": "assets/cards/S2-S.jpg",
-    "sourcePage": 10,
-    "sourceSide": "R"
-  },
-  {
-    "id": "S2-V",
-    "sourceId": "S2.V",
-    "deck": "activity",
-    "label": "Photography",
-    "spokenLabel": "Photography",
-    "image": "assets/cards/S2-V.jpg",
-    "sourcePage": 11,
-    "sourceSide": "L"
-  },
-  {
-    "id": "S2-W-MEN",
-    "sourceId": "S2.W",
-    "deck": "activity",
-    "label": "Men’s group",
-    "spokenLabel": "Men’s group",
-    "image": "assets/cards/S2-W-MEN.jpg",
-    "sourcePage": 11,
-    "sourceSide": "R"
-  },
-  {
-    "id": "S2-W-WOMEN",
-    "sourceId": "S2.W",
-    "deck": "activity",
-    "label": "Women’s group",
-    "spokenLabel": "Women’s group",
-    "image": "assets/cards/S2-W-WOMEN.jpg",
-    "sourcePage": 12,
-    "sourceSide": "L"
-  },
-  {
-    "id": "S2-X",
-    "sourceId": "S2.X",
-    "deck": "activity",
-    "label": "Picnics",
-    "spokenLabel": "Picnics",
-    "image": "assets/cards/S2-X.jpg",
-    "sourcePage": 12,
-    "sourceSide": "R"
-  },
-  {
-    "id": "S2-Z",
-    "sourceId": "S2.Z",
-    "deck": "activity",
-    "label": "Meet ups on Zoom/Teams",
-    "spokenLabel": "Meet ups on Zoom/Teams",
-    "image": "assets/cards/S2-Z.jpg",
-    "sourcePage": 13,
-    "sourceSide": "L"
-  },
-  {
-    "id": "S2-U",
-    "sourceId": "S2.U",
-    "deck": "activity",
-    "label": "Disability advocacy",
-    "spokenLabel": "Disability advocacy",
-    "image": "assets/cards/S2-U.jpg",
-    "sourcePage": 13,
-    "sourceSide": "R"
-  },
-  {
-    "id": "S1-A",
-    "sourceId": "S1.A",
-    "deck": "skill",
-    "label": "Leadership",
-    "spokenLabel": "Leadership",
-    "image": "assets/cards/S1-A.jpg",
-    "sourcePage": 14,
-    "sourceSide": "L"
-  },
-  {
-    "id": "S2-BB",
-    "sourceId": "S2.BB",
-    "deck": "activity",
-    "label": "Scrapbooking",
-    "spokenLabel": "Scrapbooking",
-    "image": "assets/cards/S2-BB.jpg",
-    "sourcePage": 14,
-    "sourceSide": "R"
-  },
-  {
-    "id": "S2-CC",
-    "sourceId": "S2.CC",
-    "deck": "activity",
-    "label": "Sensory time",
-    "spokenLabel": "Sensory time",
-    "image": "assets/cards/S2-CC.jpg",
-    "sourcePage": 15,
-    "sourceSide": "L"
-  },
-  {
-    "id": "S2-DD",
-    "sourceId": "S2.DD",
-    "deck": "activity",
-    "label": "Nature outing",
-    "spokenLabel": "Nature outing",
-    "image": "assets/cards/S2-DD.jpg",
-    "sourcePage": 15,
-    "sourceSide": "R"
-  },
-  {
-    "id": "S1-B",
-    "sourceId": "S1.B",
-    "deck": "skill",
-    "label": "First aid",
-    "spokenLabel": "First aid",
-    "image": "assets/cards/S1-B.jpg",
-    "sourcePage": 16,
-    "sourceSide": "L"
-  },
-  {
-    "id": "S2-EE",
-    "sourceId": "S2.EE",
-    "deck": "activity",
-    "label": "Drama",
-    "spokenLabel": "Drama",
-    "image": "assets/cards/S2-EE.jpg",
-    "sourcePage": 16,
-    "sourceSide": "R"
-  },
-  {
-    "id": "S2-AA",
-    "sourceId": "S2.AA",
-    "deck": "activity",
-    "label": "Mindfulness",
-    "spokenLabel": "Mindfulness",
-    "image": "assets/cards/S2-AA.jpg",
-    "sourcePage": 17,
-    "sourceSide": "L"
-  },
-  {
-    "id": "S2-Y",
-    "sourceId": "S2.Y",
-    "deck": "activity",
-    "label": "Video gaming",
-    "spokenLabel": "Video gaming",
-    "image": "assets/cards/S2-Y.jpg",
-    "sourcePage": 17,
-    "sourceSide": "R"
-  },
-  {
-    "id": "S1-C",
-    "sourceId": "S1.C",
-    "deck": "skill",
-    "label": "higher education",
-    "spokenLabel": "higher education",
-    "image": "assets/cards/S1-C.jpg",
-    "sourcePage": 18,
-    "sourceSide": "L"
-  },
-  {
-    "id": "S1-D",
-    "sourceId": "S1.D",
-    "deck": "skill",
-    "label": "Start up/ business skills",
-    "spokenLabel": "Start up/ business skills",
-    "image": "assets/cards/S1-D.jpg",
-    "sourcePage": 18,
-    "sourceSide": "R"
-  },
-  {
-    "id": "S1-E",
-    "sourceId": "S1.E",
-    "deck": "skill",
-    "label": "Making new friends",
-    "spokenLabel": "Making new friends",
-    "image": "assets/cards/S1-E.jpg",
-    "sourcePage": 19,
-    "sourceSide": "L"
-  },
-  {
-    "id": "S1-F",
-    "sourceId": "S1.F",
-    "deck": "skill",
-    "label": "Eating healthy",
-    "spokenLabel": "Eating healthy",
-    "image": "assets/cards/S1-F.jpg",
-    "sourcePage": 19,
-    "sourceSide": "R"
-  },
-  {
-    "id": "S1-G",
-    "sourceId": "S1.G",
-    "deck": "skill",
-    "label": "Social skills",
-    "spokenLabel": "Social skills",
-    "image": "assets/cards/S1-G.jpg",
-    "sourcePage": 20,
-    "sourceSide": "L"
-  },
-  {
-    "id": "S1-H",
-    "sourceId": "S1.H",
-    "deck": "skill",
-    "label": "Personal safety and consent",
-    "spokenLabel": "Personal safety and consent",
-    "image": "assets/cards/S1-H.jpg",
-    "sourcePage": 20,
-    "sourceSide": "R"
-  },
-  {
-    "id": "S1-I",
-    "sourceId": "S1.I",
-    "deck": "skill",
-    "label": "Independent living",
-    "spokenLabel": "Independent living",
-    "image": "assets/cards/S1-I.jpg",
-    "sourcePage": 21,
-    "sourceSide": "L"
-  },
-  {
-    "id": "S1-J",
-    "sourceId": "S1.J",
-    "deck": "skill",
-    "label": "Medical appointments",
-    "spokenLabel": "Medical appointments",
-    "image": "assets/cards/S1-J.jpg",
-    "sourcePage": 21,
-    "sourceSide": "R"
-  },
-  {
-    "id": "S1-K",
-    "sourceId": "S1.K",
-    "deck": "skill",
-    "label": "Motor control",
-    "spokenLabel": "Motor control",
-    "image": "assets/cards/S1-K.jpg",
-    "sourcePage": 22,
-    "sourceSide": "L"
-  },
-  {
-    "id": "S1-L",
-    "sourceId": "S1.L",
-    "deck": "skill",
-    "label": "Getting stronger",
-    "spokenLabel": "Getting stronger",
-    "image": "assets/cards/S1-L.jpg",
-    "sourcePage": 22,
-    "sourceSide": "R"
-  },
-  {
-    "id": "S1-M",
-    "sourceId": "S1.M",
-    "deck": "skill",
-    "label": "Understanding the NDIS",
-    "spokenLabel": "Understanding the NDIS",
-    "image": "assets/cards/S1-M.jpg",
-    "sourcePage": 23,
-    "sourceSide": "L"
-  },
-  {
-    "id": "S1-N",
-    "sourceId": "S1.N",
-    "deck": "skill",
-    "label": "Accessing news and current affairs",
-    "spokenLabel": "Accessing news and current affairs",
-    "image": "assets/cards/S1-N.jpg",
-    "sourcePage": 23,
-    "sourceSide": "R"
-  },
-  {
-    "id": "S1-O",
-    "sourceId": "S1.O",
-    "deck": "skill",
-    "label": "Using social media",
-    "spokenLabel": "Using social media",
-    "image": "assets/cards/S1-O.jpg",
-    "sourcePage": 24,
-    "sourceSide": "L"
-  },
-  {
-    "id": "S1-P",
-    "sourceId": "S1.P",
-    "deck": "skill",
-    "label": "Ordering food and drink",
-    "spokenLabel": "Ordering food and drink",
-    "image": "assets/cards/S1-P.jpg",
-    "sourcePage": 24,
-    "sourceSide": "R"
-  },
-  {
-    "id": "S1-Q",
-    "sourceId": "S1.Q",
-    "deck": "skill",
-    "label": "Writing",
-    "spokenLabel": "Writing",
-    "image": "assets/cards/S1-Q.jpg",
-    "sourcePage": 25,
-    "sourceSide": "L"
-  },
-  {
-    "id": "S1-R",
-    "sourceId": "S1.R",
-    "deck": "skill",
-    "label": "Reading",
-    "spokenLabel": "Reading",
-    "image": "assets/cards/S1-R.jpg",
-    "sourcePage": 25,
-    "sourceSide": "R"
-  },
-  {
-    "id": "S1-S",
-    "sourceId": "S1.S",
-    "deck": "skill",
-    "label": "Using public transport",
-    "spokenLabel": "Using public transport",
-    "image": "assets/cards/S1-S.jpg",
-    "sourcePage": 26,
-    "sourceSide": "L"
-  },
-  {
-    "id": "S1-T",
-    "sourceId": "S1.T",
-    "deck": "skill",
-    "label": "Communication skills",
-    "spokenLabel": "Communication skills",
-    "image": "assets/cards/S1-T.jpg",
-    "sourcePage": 26,
-    "sourceSide": "R"
-  },
-  {
-    "id": "S1-U",
-    "sourceId": "S1.U",
-    "deck": "skill",
-    "label": "Household tasks",
-    "spokenLabel": "Household tasks",
-    "image": "assets/cards/S1-U.jpg",
-    "sourcePage": 27,
-    "sourceSide": "L"
-  },
-  {
-    "id": "S1-V",
-    "sourceId": "S1.V",
-    "deck": "skill",
-    "label": "Having a romantic relationship",
-    "spokenLabel": "Having a romantic relationship",
-    "image": "assets/cards/S1-V.jpg",
-    "sourcePage": 27,
-    "sourceSide": "R"
-  },
-  {
-    "id": "S1-W",
-    "sourceId": "S1.W",
-    "deck": "skill",
-    "label": "Money management",
-    "spokenLabel": "Money management",
-    "image": "assets/cards/S1-W.jpg",
-    "sourcePage": 28,
-    "sourceSide": "L"
-  },
-  {
-    "id": "S1-X",
-    "sourceId": "S1.X",
-    "deck": "skill",
-    "label": "Pathways into work",
-    "spokenLabel": "Pathways into work",
-    "image": "assets/cards/S1-X.jpg",
-    "sourcePage": 28,
-    "sourceSide": "R"
-  },
-  {
-    "id": "S1-Y",
-    "sourceId": "S1.Y",
-    "deck": "skill",
-    "label": "Learning to use technology",
-    "spokenLabel": "Learning to use technology",
-    "image": "assets/cards/S1-Y.jpg",
-    "sourcePage": 29,
-    "sourceSide": "L"
-  },
-  {
-    "id": "S1-Z",
-    "sourceId": "S1.Z",
-    "deck": "skill",
-    "label": "Food planning and prep",
-    "spokenLabel": "Food planning and prep",
-    "image": "assets/cards/S1-Z.jpg",
-    "sourcePage": 29,
-    "sourceSide": "R"
-  }
-]
+{
+  "decks": [
+    {
+      "id": "activities",
+      "name": "Activity Picture Cards",
+      "cards": [
+        {"id":"S2-A","label":"Going to a movie","image":"/assets/cards/S2-A.jpg"},
+        {"id":"S2-T","label":"Swimming","image":"/assets/cards/S2-T.jpg"},
+        {"id":"S2-B","label":"Going to a cafe","image":"/assets/cards/S2-B.jpg"},
+        {"id":"S2-C","label":"Going to the gym","image":"/assets/cards/S2-C.jpg"},
+        {"id":"S2-D","label":"Galleries and museums","image":"/assets/cards/S2-D.jpg"},
+        {"id":"S2-E","label":"Going out for a meal","image":"/assets/cards/S2-E.jpg"},
+        {"id":"S2-F","label":"Going to the library","image":"/assets/cards/S2-F.jpg"},
+        {"id":"S2-G","label":"Going shopping","image":"/assets/cards/S2-G.jpg"},
+        {"id":"S2-H","label":"Doing science","image":"/assets/cards/S2-H.jpg"},
+        {"id":"S2-I","label":"10 pin bowling","image":"/assets/cards/S2-I.jpg"},
+        {"id":"S2-J","label":"Doing gardening","image":"/assets/cards/S2-J.jpg"},
+        {"id":"S2-K","label":"Taking day trips","image":"/assets/cards/S2-K.jpg"},
+        {"id":"S2-L","label":"Volunteering","image":"/assets/cards/S2-L.jpg"},
+        {"id":"S2-M","label":"Making art","image":"/assets/cards/S2-M.jpg"},
+        {"id":"S2-N","label":"Dancing","image":"/assets/cards/S2-N.jpg"},
+        {"id":"S2-O","label":"Creative writing","image":"/assets/cards/S2-O.jpg"},
+        {"id":"S2-P","label":"Film making","image":"/assets/cards/S2-P.jpg"},
+        {"id":"S2-Q","label":"Making music","image":"/assets/cards/S2-Q.jpg"},
+        {"id":"S2-R","label":"Music and movement therapy","image":"/assets/cards/S2-R.jpg"},
+        {"id":"S2-S","label":"Exercise","image":"/assets/cards/S2-S.jpg"},
+        {"id":"S2-V","label":"Photography","image":"/assets/cards/S2-V.jpg"},
+        {"id":"S2-W-MEN","label":"Men’s group","image":"/assets/cards/S2-W-MEN.jpg"},
+        {"id":"S2-W-WOMEN","label":"Women’s group","image":"/assets/cards/S2-W-WOMEN.jpg"},
+        {"id":"S2-X","label":"Picnics","image":"/assets/cards/S2-X.jpg"},
+        {"id":"S2-Z","label":"Meet ups on Zoom/Teams","image":"/assets/cards/S2-Z.jpg"},
+        {"id":"S2-U","label":"Disability advocacy","image":"/assets/cards/S2-U.jpg"},
+        {"id":"S2-BB","label":"Scrapbooking","image":"/assets/cards/S2-BB.jpg"},
+        {"id":"S2-CC","label":"Sensory time","image":"/assets/cards/S2-CC.jpg"},
+        {"id":"S2-DD","label":"Nature outing","image":"/assets/cards/S2-DD.jpg"},
+        {"id":"S2-EE","label":"Drama","image":"/assets/cards/S2-EE.jpg"},
+        {"id":"S2-AA","label":"Mindfulness","image":"/assets/cards/S2-AA.jpg"},
+        {"id":"S2-Y","label":"Video gaming","image":"/assets/cards/S2-Y.jpg"}
+      ]
+    },
+    {
+      "id": "skills",
+      "name": "Skill Picture Cards",
+      "cards": [
+        {"id":"S1-A","label":"Leadership","image":"/assets/cards/S1-A.jpg"},
+        {"id":"S1-B","label":"First aid","image":"/assets/cards/S1-B.jpg"},
+        {"id":"S1-C","label":"Higher education","image":"/assets/cards/S1-C.jpg"},
+        {"id":"S1-D","label":"Start up/ business skills","image":"/assets/cards/S1-D.jpg"},
+        {"id":"S1-E","label":"Making new friends","image":"/assets/cards/S1-E.jpg"},
+        {"id":"S1-F","label":"Eating healthy","image":"/assets/cards/S1-F.jpg"},
+        {"id":"S1-G","label":"Social skills","image":"/assets/cards/S1-G.jpg"},
+        {"id":"S1-H","label":"Personal safety and consent","image":"/assets/cards/S1-H.jpg"},
+        {"id":"S1-I","label":"Independent living","image":"/assets/cards/S1-I.jpg"},
+        {"id":"S1-J","label":"Medical appointments","image":"/assets/cards/S1-J.jpg"},
+        {"id":"S1-K","label":"Motor control","image":"/assets/cards/S1-K.jpg"},
+        {"id":"S1-L","label":"Getting stronger","image":"/assets/cards/S1-L.jpg"},
+        {"id":"S1-M","label":"Understanding the NDIS","image":"/assets/cards/S1-M.jpg"},
+        {"id":"S1-N","label":"Accessing news and current affairs","image":"/assets/cards/S1-N.jpg"},
+        {"id":"S1-O","label":"Using social media","image":"/assets/cards/S1-O.jpg"},
+        {"id":"S1-P","label":"Ordering food and drink","image":"/assets/cards/S1-P.jpg"},
+        {"id":"S1-Q","label":"Writing","image":"/assets/cards/S1-Q.jpg"},
+        {"id":"S1-R","label":"Reading","image":"/assets/cards/S1-R.jpg"},
+        {"id":"S1-S","label":"Using public transport","image":"/assets/cards/S1-S.jpg"},
+        {"id":"S1-T","label":"Communication skills","image":"/assets/cards/S1-T.jpg"},
+        {"id":"S1-U","label":"Household tasks","image":"/assets/cards/S1-U.jpg"},
+        {"id":"S1-V","label":"Having a romantic relationship","image":"/assets/cards/S1-V.jpg"},
+        {"id":"S1-W","label":"Money management","image":"/assets/cards/S1-W.jpg"},
+        {"id":"S1-X","label":"Pathways into work","image":"/assets/cards/S1-X.jpg"},
+        {"id":"S1-Y","label":"Learning to use technology","image":"/assets/cards/S1-Y.jpg"},
+        {"id":"S1-Z","label":"Food planning and prep","image":"/assets/cards/S1-Z.jpg"}
+      ]
+    }
+  ]
+}
