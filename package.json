@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "vite build",
+    "build": "rm -rf dist && mkdir -p dist && cp index.html app.js styles.css cards.json dist/ && cp -R assets dist/",
     "preview": "vite preview --host 0.0.0.0"
   },
   "devDependencies": {
